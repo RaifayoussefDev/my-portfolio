@@ -113,7 +113,7 @@ Le fichier `index.html` contient déjà :
 **Images à fournir pour le SEO :**
 - `public/favicon.png` — icône de l'onglet navigateur
 - `public/images/og-cover.png` — **1200×630px**, l'aperçu qui s'affiche quand le lien du site est partagé sur LinkedIn/WhatsApp/Facebook
-- `public/images/raifa-portrait.png` et `public/images/dabapp-mockup.png` — déjà câblés dans le site (voir composants `About.jsx` et `FeaturedProject.jsx`)
+- `public/images/raifa-profil.webp` + `raifa-profil-lueur.webp` (portrait du Hero et sa lumière, voir `HeroPortrait.jsx`) et `public/images/dabapp-mockup.png` (voir `FeaturedProject.jsx`)
 
 ## Favicon
 

@@ -31,12 +31,22 @@ export default {
         glowLg: '0 0 70px rgba(0,194,255,0.22)',
       },
       animation: {
+        breathe: 'breathe 4.5s ease-in-out infinite',
+        lens: 'lens 4.5s ease-in-out infinite',
         blink: 'blink 1s steps(2, start) infinite',
         scan: 'scan 6s linear infinite',
         marquee: 'marquee 40s linear infinite',
         marqueeReverse: 'marquee 40s linear infinite reverse',
       },
       keyframes: {
+        breathe: {
+          '0%, 100%': { opacity: 0.3 },
+          '50%': { opacity: 1 },
+        },
+        lens: {
+          '0%, 30%': { left: '22%' },
+          '70%, 100%': { left: '80%' },
+        },
         blink: {
           '0%, 100%': { opacity: 1 },
           '50%': { opacity: 0 },

@@ -1,7 +1,7 @@
 import { motion, useMotionValue, useSpring, useScroll, useTransform } from 'framer-motion'
 import { Mail, Phone, MapPin, Linkedin, Github, ArrowDown } from 'lucide-react'
 import { profile } from '../data/content'
-import ParticleName from './ParticleName'
+import HeroPortrait from './HeroPortrait'
 
 const containerVariants = {
   hidden: {},
@@ -50,6 +50,8 @@ function MagneticButton({ children, ...props }) {
 }
 
 export default function Hero({ ready = true }) {
+  const [firstName, ...rest] = profile.name.split(' ')
+  const lastName = rest.join(' ')
 
   const { scrollYProgress } = useScroll()
   const heroY = useTransform(scrollYProgress, [0, 0.18], ['0%', '-18%'])
@@ -59,90 +61,94 @@ export default function Hero({ ready = true }) {
   return (
     <section
       id="top"
-      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pt-24 text-center md:px-12"
+      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pb-16 pt-28 md:px-12"
     >
       <motion.div
         style={{ y: heroY, opacity: heroOpacity, scale: heroScale }}
         initial="hidden"
-        animate="show"
+        animate={ready ? 'show' : 'hidden'}
         variants={containerVariants}
-        className="relative flex w-full max-w-6xl flex-col items-center"
+        className="relative grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16"
       >
-        {/* Eyebrow */}
-        <motion.div
-          variants={itemVariants}
-          className="mb-6 inline-flex items-center gap-2 rounded-full border border-circuit/25 bg-circuit/5 px-4 py-1.5 font-mono text-[11px] tracking-[0.2em] text-circuit"
-        >
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-circuit opacity-60" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-circuit" />
-          </span>
-          DISPONIBLE — INGÉNIEUR LOGICIEL
-        </motion.div>
-
-        {/* Name — particle signature */}
-        <h1 className="sr-only">{profile.name} — {profile.role}</h1>
-        <motion.div variants={itemVariants} className="w-[min(92vw,1100px)]">
-          <ParticleName text={profile.name.toUpperCase()} ready={ready} />
-        </motion.div>
-        <motion.p
-          variants={itemVariants}
-          className="mt-1 hidden font-mono text-[10px] tracking-[0.3em] text-mute/50 md:block"
-        >
-          BOUGEZ LA SOURIS — CLIQUEZ POUR EXPLOSER
-        </motion.p>
-
-        {/* Subtitle */}
-        <motion.p
-          variants={itemVariants}
-          className="mt-6 max-w-2xl font-body text-base text-mute sm:text-lg md:text-xl"
-        >
-          <span className="text-offwhite">Full Stack</span> — Spring Boot · Laravel · React ·
-          Angular · Flutter
-          <br className="hidden sm:block" />
-          <span className="mt-1 block text-sm text-mute/80 sm:text-base">{profile.tagline}</span>
-        </motion.p>
-
-        {/* CTAs — magnetic */}
-        <motion.div variants={itemVariants} className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <MagneticButton
-            href="#experience"
-            whileHover={{ scale: 1.04, boxShadow: '0 0 36px rgba(0,194,255,0.45)' }}
-            whileTap={{ scale: 0.97 }}
-            className="rounded-md bg-circuit px-7 py-3 font-display text-sm font-semibold tracking-wide text-ink-950 shadow-glow transition-shadow"
+        <div className="flex min-w-0 flex-col items-start">
+          {/* Eyebrow */}
+          <motion.div
+            variants={itemVariants}
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-circuit/25 bg-circuit/5 px-4 py-1.5 font-mono text-[11px] tracking-[0.2em] text-circuit"
           >
-            Voir les projets
-          </MagneticButton>
-          <MagneticButton
-            href={`mailto:${profile.email}`}
-            whileHover={{ scale: 1.04, borderColor: 'rgba(0,194,255,0.8)' }}
-            whileTap={{ scale: 0.97 }}
-            className="rounded-md border border-ink-600 px-7 py-3 font-display text-sm font-semibold tracking-wide text-offwhite transition-colors hover:bg-ink-800"
-          >
-            Me contacter
-          </MagneticButton>
-        </motion.div>
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-circuit opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-circuit" />
+            </span>
+            DISPONIBLE — INGÉNIEUR LOGICIEL
+          </motion.div>
 
-        {/* Contact strip */}
-        <motion.div
-          variants={itemVariants}
-          className="mt-12 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 font-mono text-xs text-mute"
-        >
-          <a href={`mailto:${profile.email}`} data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
-            <Mail size={14} /> {profile.email}
-          </a>
-          <a href={`tel:${profile.phone.replace(/\s/g, '')}`} data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
-            <Phone size={14} /> {profile.phone}
-          </a>
-          <span className="flex items-center gap-2">
-            <MapPin size={14} /> {profile.location}
-          </span>
-          <a href={profile.linkedinUrl} target="_blank" rel="noreferrer" data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
-            <Linkedin size={14} /> {profile.linkedin}
-          </a>
-          <a href={profile.githubUrl} target="_blank" rel="noreferrer" data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
-            <Github size={14} /> GitHub
-          </a>
+          {/* Name */}
+          <motion.h1
+            variants={itemVariants}
+            className="font-display text-[clamp(3.25rem,7.5vw,6rem)] font-bold leading-[0.95] tracking-[-0.035em] text-offwhite"
+          >
+            {firstName}
+            <br />
+            <span className="text-circuit [text-shadow:0_0_28px_rgba(0,194,255,0.55)]">{lastName}</span>
+          </motion.h1>
+
+          {/* Subtitle */}
+          <motion.p
+            variants={itemVariants}
+            className="mt-6 max-w-2xl font-body text-base text-mute sm:text-lg md:text-xl"
+          >
+            <span className="text-offwhite">Full Stack</span> — Spring Boot · Laravel · React ·
+            Angular · Flutter
+            <br className="hidden sm:block" />
+            <span className="mt-1 block text-sm text-mute/80 sm:text-base">{profile.tagline}</span>
+          </motion.p>
+
+          {/* CTAs — magnetic */}
+          <motion.div variants={itemVariants} className="mt-10 flex flex-wrap items-center gap-4">
+            <MagneticButton
+              href="#experience"
+              whileHover={{ scale: 1.04, boxShadow: '0 0 36px rgba(0,194,255,0.45)' }}
+              whileTap={{ scale: 0.97 }}
+              className="rounded-md bg-circuit px-7 py-3 font-display text-sm font-semibold tracking-wide text-ink-950 shadow-glow transition-shadow"
+            >
+              Voir les projets
+            </MagneticButton>
+            <MagneticButton
+              href={`mailto:${profile.email}`}
+              whileHover={{ scale: 1.04, borderColor: 'rgba(0,194,255,0.8)' }}
+              whileTap={{ scale: 0.97 }}
+              className="rounded-md border border-ink-600 px-7 py-3 font-display text-sm font-semibold tracking-wide text-offwhite transition-colors hover:bg-ink-800"
+            >
+              Me contacter
+            </MagneticButton>
+          </motion.div>
+
+          {/* Contact strip */}
+          <motion.div
+            variants={itemVariants}
+            className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 font-mono text-xs text-mute"
+          >
+            <a href={`mailto:${profile.email}`} data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
+              <Mail size={14} /> {profile.email}
+            </a>
+            <a href={`tel:${profile.phone.replace(/\s/g, '')}`} data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
+              <Phone size={14} /> {profile.phone}
+            </a>
+            <span className="flex items-center gap-2">
+              <MapPin size={14} /> {profile.location}
+            </span>
+            <a href={profile.linkedinUrl} target="_blank" rel="noreferrer" data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
+              <Linkedin size={14} /> {profile.linkedin}
+            </a>
+            <a href={profile.githubUrl} target="_blank" rel="noreferrer" data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
+              <Github size={14} /> GitHub
+            </a>
+          </motion.div>
+        </div>
+
+        <motion.div variants={itemVariants} className="mx-auto w-full max-w-[460px]">
+          <HeroPortrait />
         </motion.div>
       </motion.div>
 
@@ -152,7 +158,7 @@ export default function Hero({ ready = true }) {
         animate={{ opacity: 1 }}
         transition={{ delay: 2.4, duration: 1 }}
         style={{ opacity: heroOpacity }}
-        className="absolute bottom-10 hidden flex-col items-center gap-2 text-mute md:flex"
+        className="absolute bottom-4 hidden flex-col items-center gap-1 text-mute lg:flex [@media(max-height:820px)]:!hidden"
       >
         <span className="font-mono text-[10px] tracking-[0.3em]">SCROLL</span>
         <motion.div animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}>
