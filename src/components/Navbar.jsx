@@ -6,6 +6,7 @@ import { openCommandPalette } from './CommandPalette'
 const links = [
   { id: 'about', label: 'À propos' },
   { id: 'dabapp', label: 'DabApp' },
+  { id: 'securite', label: 'Sécurité' },
   { id: 'experience', label: 'Expérience' },
   { id: 'skills', label: 'Compétences' },
   { id: 'services', label: 'Services' },
@@ -57,7 +58,7 @@ export default function Navbar() {
             YR<span className="text-circuit">.</span>
           </a>
 
-          <div className="hidden items-center gap-7 md:flex">
+          <div className="hidden items-center gap-6 lg:flex">
             {links.map((link) => (
               <a
                 key={link.id}
@@ -81,7 +82,7 @@ export default function Navbar() {
           {/* Mobile toggle */}
           <button
             onClick={() => setMenuOpen((v) => !v)}
-            className="flex flex-col gap-1.5 md:hidden"
+            className="flex flex-col gap-1.5 lg:hidden"
             aria-label="Menu"
           >
             <span className={`h-px w-6 bg-offwhite transition-transform ${menuOpen ? 'translate-y-[3px] rotate-45' : ''}`} />
@@ -95,7 +96,7 @@ export default function Navbar() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="border-t border-ink-700 bg-ink-950/95 px-6 py-4 md:hidden"
+            className="border-t border-ink-700 bg-ink-950/95 px-6 py-4 lg:hidden"
           >
             <div className="flex flex-col gap-4">
               {links.map((link) => (

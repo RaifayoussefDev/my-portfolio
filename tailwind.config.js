@@ -32,6 +32,7 @@ export default {
       },
       animation: {
         breathe: 'breathe 4.5s ease-in-out infinite',
+        scanline: 'scanline 1.1s ease-in-out infinite alternate',
         blink: 'blink 1s steps(2, start) infinite',
         scan: 'scan 6s linear infinite',
         marquee: 'marquee 40s linear infinite',
@@ -41,6 +42,10 @@ export default {
         breathe: {
           '0%, 100%': { opacity: 0.5 },
           '50%': { opacity: 1 },
+        },
+        scanline: {
+          '0%': { top: '-10%' },
+          '100%': { top: '88%' },
         },
         blink: {
           '0%, 100%': { opacity: 1 },
