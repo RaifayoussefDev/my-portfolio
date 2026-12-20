@@ -37,7 +37,7 @@ export const fieldProjects = [
       'Lecture automatique des plaques (LAPI)',
       'Pilotage des barrières',
       'File d’attente et affectation en temps réel',
-      'Rôle : chef de projet et développeur backend',
+      'Projet mené de A à Z',
     ],
     stack: ['Spring Boot', 'React', 'SQL Server', 'LAPI'],
   },
