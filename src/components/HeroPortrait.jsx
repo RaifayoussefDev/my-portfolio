@@ -2,22 +2,25 @@ import { useEffect, useRef } from 'react'
 import { skills } from '../data/content'
 import { createLensDisplay, LENS_BOX } from '../lib/lensDisplay'
 
-const FRAMES = 80 // 00 = right profile, 79 = turned left, towards the text
-const FRONT = 45 // frame facing the camera
+const FRAMES = 159 // 000 = right profile, 158 = turned left, towards the text
+const FRONT = 90 // frame facing the camera
 const W = 640
 const H = 715
-const GLOW = { every: 2, cols: 8, w: 240, h: 268 } // lueur.webp: one glow tile every 2 frames
-const SMOOTH_TIME = 0.28 // seconds: higher = softer, slower follow
-const MAX_SPEED = 110 // frames per second: the head never jumps, it always turns
+const GLOW = { every: 4, cols: 8, w: 240, h: 268 } // lueur.webp: one glow tile every 4 frames
+const SMOOTH_TIME = 0.32 // seconds: higher = softer, slower follow
+const MAX_SPEED = 170 // frames per second: the head never jumps, it always turns
 const LENS_WORDS = Object.values(skills).flat().filter((s) => s.emphasis).map((s) => s.name)
-const frameUrl = (i) => `/images/tete/${String(i).padStart(2, '0')}.webp`
+const frameUrl = (i) => `/images/tete/${String(i).padStart(3, '0')}.webp`
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 
 // Decoded up front, so drawing never waits for the browser to decode an image.
-const load = async (src) => {
+const load = async (src, width) => {
   const res = await fetch(src)
   if (!res.ok) throw new Error(`${src}: ${res.status}`)
-  return createImageBitmap(await res.blob())
+  const blob = await res.blob()
+  if (!width) return createImageBitmap(blob)
+  // Smaller bitmaps on phones, to keep memory low
+  return createImageBitmap(blob, { resizeWidth: width, resizeQuality: 'high' }).catch(() => createImageBitmap(blob))
 }
 
 /**
@@ -39,7 +42,7 @@ export default function HeroPortrait() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const touch = !window.matchMedia('(hover: hover) and (pointer: fine)').matches
     const step = touch ? 2 : 1 // half the images on phones
-    const last = FRAMES - step
+    const last = Math.floor((FRAMES - 1) / step) * step
 
     let alive = true
     let raf = 0
@@ -118,7 +121,7 @@ export default function HeroPortrait() {
     let lensRaf = 0
     let lensBefore = 0
     const lensLoop = (now) => {
-      lens.draw(clamp(current, 0, last), clamp((now - lensBefore) / 1000, 0, 0.05))
+      lens.draw(clamp(current, 0, last) / 2, clamp((now - lensBefore) / 1000, 0, 0.05))
       lensBefore = now
       lensRaf = requestAnimationFrame(lensLoop)
     }
@@ -159,8 +162,8 @@ export default function HeroPortrait() {
         } else {
           window.addEventListener('pointermove', onPointer, { passive: true })
         }
-        const urls = Array.from({ length: FRAMES / step }, (_, k) => frameUrl(k * step))
-        return Promise.all(urls.map(load)).then((all) => {
+        const urls = Array.from({ length: last / step + 1 }, (_, k) => frameUrl(k * step))
+        return Promise.all(urls.map((u) => load(u, touch ? 480 : 0))).then((all) => {
           if (!alive) return all.forEach((f) => f.close())
           frames = all
           turnTo(target)

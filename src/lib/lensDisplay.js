@@ -1,7 +1,7 @@
 // Text display inside the hero's glasses. Everything is drawn on a small canvas:
 // no extra image, no library.
 
-// Glass position per frame (pixels of the 640x715 portrait), interpolated in between:
+// Glass position per frame pair (frame number / 2, pixels of the 640x715 portrait), interpolated in between:
 // [frame, left, right, top at left, top at middle, top at right]
 const KEYS = [
   [0, 403, 505, 291.5, 291, 294],
