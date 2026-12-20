@@ -1,12 +1,15 @@
 import { useEffect, useRef } from 'react'
+import { skills } from '../data/content'
+import { createLensDisplay, LENS_BOX } from '../lib/lensDisplay'
 
-const FRAMES = 96 // 00 = right profile, 95 = left profile
+const FRAMES = 80 // 00 = right profile, 79 = turned left, towards the text
 const FRONT = 45 // frame facing the camera
 const W = 640
 const H = 715
 const GLOW = { every: 2, cols: 8, w: 240, h: 268 } // lueur.webp: one glow tile every 2 frames
 const SMOOTH_TIME = 0.28 // seconds: higher = softer, slower follow
 const MAX_SPEED = 110 // frames per second: the head never jumps, it always turns
+const LENS_WORDS = Object.values(skills).flat().filter((s) => s.emphasis).map((s) => s.name)
 const frameUrl = (i) => `/images/tete/${String(i).padStart(2, '0')}.webp`
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 
@@ -20,12 +23,14 @@ const load = async (src) => {
 /**
  * HeroPortrait: the head turns towards the cursor (or with the scroll on touch
  * screens) by scrubbing through a pre-rendered turn, with a breathing rim light.
+ * The glasses display the main skills, or the label of the hovered [data-lens] link.
  * Neighbouring frames are cross-faded, so the turn reads as video, not as stills.
  */
 export default function HeroPortrait() {
   const card = useRef(null)
   const faceRef = useRef(null)
   const glowRef = useRef(null)
+  const lensRef = useRef(null)
 
   useEffect(() => {
     const el = card.current
@@ -109,6 +114,33 @@ export default function HeroPortrait() {
       el.style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`)
       el.style.setProperty('--y', `${((e.clientY - r.top) / r.height) * 100}%`)
     }
+    // Glasses: only animated while the portrait is on screen
+    let lensRaf = 0
+    let lensBefore = 0
+    const lensLoop = (now) => {
+      lens.draw(clamp(current, 0, last), clamp((now - lensBefore) / 1000, 0, 0.05))
+      lensBefore = now
+      lensRaf = requestAnimationFrame(lensLoop)
+    }
+    let lens = null
+    const watcher = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(lensRaf)
+      if (!entry.isIntersecting) return
+      lensBefore = performance.now()
+      lensRaf = requestAnimationFrame(lensLoop)
+    })
+    const startLens = () => {
+      if (!alive) return
+      lens = createLensDisplay(lensRef.current, LENS_WORDS)
+      if (still) lens.draw(0, 1)
+      else watcher.observe(el)
+    }
+    const fontReady = document.fonts?.load('700 38px "JetBrains Mono"') ?? Promise.resolve()
+    fontReady.then(startLens, startLens)
+
+    const onOver = (e) => lens?.say(e.target.closest?.('[data-lens]')?.dataset.lens)
+    if (!touch) document.addEventListener('pointerover', onOver, { passive: true })
+
     const onScroll = () => {
       const r = el.getBoundingClientRect()
       const seen = (window.innerHeight * 0.9 - r.top) / (window.innerHeight * 0.9 + r.height * 0.4)
@@ -139,6 +171,9 @@ export default function HeroPortrait() {
     return () => {
       alive = false
       cancelAnimationFrame(raf)
+      cancelAnimationFrame(lensRaf)
+      watcher.disconnect()
+      document.removeEventListener('pointerover', onOver)
       window.removeEventListener('pointermove', onPointer)
       window.removeEventListener('scroll', onScroll)
       frames.forEach((f) => f.close())
@@ -185,6 +220,16 @@ export default function HeroPortrait() {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,transparent_38%,rgba(0,120,255,0.26)_100%)] mix-blend-screen"
+        />
+
+        {/* Text running inside the glasses */}
+        <canvas
+          ref={lensRef}
+          width={LENS_BOX.w * LENS_BOX.scale}
+          height={LENS_BOX.h * LENS_BOX.scale}
+          aria-hidden="true"
+          style={{ top: `${(LENS_BOX.y / H) * 100}%`, height: `${(LENS_BOX.h / H) * 100}%` }}
+          className="pointer-events-none absolute left-0 w-full"
         />
 
         {/* Light following the cursor */}

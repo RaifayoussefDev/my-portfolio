@@ -113,7 +113,7 @@ Le fichier `index.html` contient déjà :
 **Images à fournir pour le SEO :**
 - `public/favicon.png` — icône de l'onglet navigateur
 - `public/images/og-cover.png` — **1200×630px**, l'aperçu qui s'affiche quand le lien du site est partagé sur LinkedIn/WhatsApp/Facebook
-- `public/images/tete/` : les 96 images de la rotation du portrait et leur lumière `lueur.webp` (voir `HeroPortrait.jsx`) ; `public/images/dabapp-mockup.png` (voir `FeaturedProject.jsx`)
+- `public/images/tete/` : les 80 images de la rotation du portrait et leur lumière `lueur.webp` (voir `HeroPortrait.jsx`) ; `public/images/dabapp-mockup.png` (voir `FeaturedProject.jsx`)
 
 ## Favicon
 

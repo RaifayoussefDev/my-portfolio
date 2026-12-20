@@ -108,6 +108,7 @@ export default function Hero({ ready = true }) {
           <motion.div variants={itemVariants} className="mt-10 flex flex-wrap items-center gap-4">
             <MagneticButton
               href="#experience"
+              data-lens="Projets"
               whileHover={{ scale: 1.04, boxShadow: '0 0 36px rgba(0,194,255,0.45)' }}
               whileTap={{ scale: 0.97 }}
               className="rounded-md bg-circuit px-7 py-3 font-display text-sm font-semibold tracking-wide text-ink-950 shadow-glow transition-shadow"
@@ -116,6 +117,7 @@ export default function Hero({ ready = true }) {
             </MagneticButton>
             <MagneticButton
               href={`mailto:${profile.email}`}
+              data-lens="Contact"
               whileHover={{ scale: 1.04, borderColor: 'rgba(0,194,255,0.8)' }}
               whileTap={{ scale: 0.97 }}
               className="rounded-md border border-ink-600 px-7 py-3 font-display text-sm font-semibold tracking-wide text-offwhite transition-colors hover:bg-ink-800"
@@ -129,19 +131,19 @@ export default function Hero({ ready = true }) {
             variants={itemVariants}
             className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-3 font-mono text-xs text-mute"
           >
-            <a href={`mailto:${profile.email}`} data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
+            <a href={`mailto:${profile.email}`} data-lens="Email" data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
               <Mail size={14} /> {profile.email}
             </a>
-            <a href={`tel:${profile.phone.replace(/\s/g, '')}`} data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
+            <a href={`tel:${profile.phone.replace(/\s/g, '')}`} data-lens="Appeler" data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
               <Phone size={14} /> {profile.phone}
             </a>
             <span className="flex items-center gap-2">
               <MapPin size={14} /> {profile.location}
             </span>
-            <a href={profile.linkedinUrl} target="_blank" rel="noreferrer" data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
+            <a href={profile.linkedinUrl} data-lens="LinkedIn" target="_blank" rel="noreferrer" data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
               <Linkedin size={14} /> {profile.linkedin}
             </a>
-            <a href={profile.githubUrl} target="_blank" rel="noreferrer" data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
+            <a href={profile.githubUrl} data-lens="GitHub" target="_blank" rel="noreferrer" data-cursor-hover className="flex items-center gap-2 transition-colors hover:text-circuit">
               <Github size={14} /> GitHub
             </a>
           </motion.div>
