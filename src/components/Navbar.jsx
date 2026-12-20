@@ -7,6 +7,7 @@ const links = [
   { id: 'about', label: 'À propos' },
   { id: 'dabapp', label: 'DabApp' },
   { id: 'securite', label: 'Sécurité' },
+  { id: 'terrain', label: 'Terrain' },
   { id: 'experience', label: 'Expérience' },
   { id: 'skills', label: 'Compétences' },
   { id: 'services', label: 'Services' },
@@ -58,7 +59,7 @@ export default function Navbar() {
             YR<span className="text-circuit">.</span>
           </a>
 
-          <div className="hidden items-center gap-6 lg:flex">
+          <div className="hidden items-center gap-5 lg:flex">
             {links.map((link) => (
               <a
                 key={link.id}

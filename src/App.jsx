@@ -7,6 +7,7 @@ import Hero from './components/Hero'
 import About from './components/About'
 import FeaturedProject from './components/FeaturedProject'
 import AccessDemo from './components/AccessDemo'
+import FieldProjects from './components/FieldProjects'
 import Experience from './components/Experience'
 import Skills from './components/Skills'
 import GitHubContributions from './components/GitHubContributions'
@@ -48,6 +49,9 @@ export default function App() {
         </RevealWipe>
         <RevealWipe>
           <AccessDemo />
+        </RevealWipe>
+        <RevealWipe>
+          <FieldProjects />
         </RevealWipe>
         {/* Not wrapped in RevealWipe: its overflow clipping would break the sticky horizontal scroll */}
         <Experience />

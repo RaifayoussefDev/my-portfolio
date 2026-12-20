@@ -33,6 +33,8 @@ export default {
       animation: {
         breathe: 'breathe 4.5s ease-in-out infinite',
         scanline: 'scanline 1.1s ease-in-out infinite alternate',
+        laser: 'laser .65s ease-in-out both',
+        truckin: 'truckin 1.1s cubic-bezier(.16,1,.3,1)',
         blink: 'blink 1s steps(2, start) infinite',
         scan: 'scan 6s linear infinite',
         marquee: 'marquee 40s linear infinite',
@@ -46,6 +48,14 @@ export default {
         scanline: {
           '0%': { top: '-10%' },
           '100%': { top: '88%' },
+        },
+        laser: {
+          '0%': { left: '0%' },
+          '100%': { left: '98%' },
+        },
+        truckin: {
+          '0%': { transform: 'translateX(-150px)' },
+          '100%': { transform: 'translateX(128px)' },
         },
         blink: {
           '0%, 100%': { opacity: 1 },
