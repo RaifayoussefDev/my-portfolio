@@ -1,24 +1,26 @@
 import { useEffect, useRef } from 'react'
 
-const FRAMES = 60 // 00 = right profile, 59 = left profile
-const FRONT = 29 // frame facing the camera
-const W = 720
-const H = 804
-const GLOW = { cols: 10, w: 240, h: 268 } // lueur.webp: one glow tile per frame
+const FRAMES = 96 // 00 = right profile, 95 = left profile
+const FRONT = 45 // frame facing the camera
+const W = 640
+const H = 715
+const GLOW = { every: 2, cols: 8, w: 240, h: 268 } // lueur.webp: one glow tile every 2 frames
+const SMOOTH_TIME = 0.28 // seconds: higher = softer, slower follow
+const MAX_SPEED = 110 // frames per second: the head never jumps, it always turns
 const frameUrl = (i) => `/images/tete/${String(i).padStart(2, '0')}.webp`
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 
-const load = (src) =>
-  new Promise((resolve, reject) => {
-    const img = new Image()
-    img.onload = () => resolve(img)
-    img.onerror = reject
-    img.src = src
-  })
+// Decoded up front, so drawing never waits for the browser to decode an image.
+const load = async (src) => {
+  const res = await fetch(src)
+  if (!res.ok) throw new Error(`${src}: ${res.status}`)
+  return createImageBitmap(await res.blob())
+}
 
 /**
  * HeroPortrait: the head turns towards the cursor (or with the scroll on touch
  * screens) by scrubbing through a pre-rendered turn, with a breathing rim light.
+ * Neighbouring frames are cross-faded, so the turn reads as video, not as stills.
  */
 export default function HeroPortrait() {
   const card = useRef(null)
@@ -32,36 +34,68 @@ export default function HeroPortrait() {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const touch = !window.matchMedia('(hover: hover) and (pointer: fine)').matches
     const step = touch ? 2 : 1 // half the images on phones
+    const last = FRAMES - step
 
     let alive = true
     let raf = 0
     let frames = []
     let sheet = null
     let current = 0
+    let velocity = 0
     let target = 0
-    let drawn = -1
+    let before = 0
 
-    const draw = () => {
-      const i = clamp(Math.round(current / step) * step, 0, FRAMES - step)
-      if (i === drawn || !sheet) return
-      const img = frames[i / step]
-      if (img) face.drawImage(img, 0, 0, W, H)
-      else if (i !== 0) return
+    const drawGlow = (tile, alpha) => {
       const { cols, w, h } = GLOW
-      glow.drawImage(sheet, (i % cols) * w, Math.floor(i / cols) * h, w, h, 0, 0, w, h)
-      drawn = i
+      glow.globalAlpha = alpha
+      glow.drawImage(sheet, (tile % cols) * w, Math.floor(tile / cols) * h, w, h, 0, 0, w, h)
+    }
+    const draw = () => {
+      const p = clamp(current, 0, last)
+      if (frames.length) {
+        const i = Math.floor(p / step)
+        const mix = p / step - i
+        face.globalAlpha = 1
+        face.drawImage(frames[i], 0, 0, W, H)
+        if (mix > 0.01 && frames[i + 1]) {
+          face.globalAlpha = mix
+          face.drawImage(frames[i + 1], 0, 0, W, H)
+        }
+      }
+      const g = p / GLOW.every
+      const tile = Math.floor(g)
+      drawGlow(tile, 1)
+      if (g - tile > 0.01 && (tile + 1) * GLOW.every < FRAMES) drawGlow(tile + 1, g - tile)
     }
 
-    const tick = () => {
+    // Critically damped spring with a speed limit, independent of the refresh rate.
+    const tick = (now) => {
+      const dt = clamp((now - before) / 1000, 0.001, 0.034)
+      before = now
+      const omega = 2 / SMOOTH_TIME
+      const x = omega * dt
+      const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x)
+      const reach = MAX_SPEED * SMOOTH_TIME
+      const change = clamp(current - target, -reach, reach)
+      const goal = current - change
+      const temp = (velocity + omega * change) * dt
+      velocity = (velocity - omega * temp) * exp
+      current = goal + (change + temp) * exp
+
       raf = 0
-      current += (target - current) * 0.14
-      if (Math.abs(target - current) < 0.05) current = target
+      if (Math.abs(target - current) < 0.02 && Math.abs(velocity) < 0.5) {
+        current = target
+        velocity = 0
+      }
       draw()
       if (current !== target) raf = requestAnimationFrame(tick)
     }
     const turnTo = (frame) => {
-      target = clamp(frame, 0, FRAMES - 1)
-      if (frames.length && !raf) raf = requestAnimationFrame(tick)
+      target = clamp(Math.round(frame / step) * step, 0, last) // rest on a sharp frame
+      if (frames.length && !raf && target !== current) {
+        before = performance.now()
+        raf = requestAnimationFrame(tick)
+      }
     }
 
     const onPointer = (e) => {
@@ -83,7 +117,7 @@ export default function HeroPortrait() {
 
     load('/images/tete/lueur.webp')
       .then((img) => {
-        if (!alive) return
+        if (!alive) return img.close()
         sheet = img
         draw()
         if (still) return
@@ -95,7 +129,7 @@ export default function HeroPortrait() {
         }
         const urls = Array.from({ length: FRAMES / step }, (_, k) => frameUrl(k * step))
         return Promise.all(urls.map(load)).then((all) => {
-          if (!alive) return
+          if (!alive) return all.forEach((f) => f.close())
           frames = all
           turnTo(target)
         })
@@ -107,6 +141,8 @@ export default function HeroPortrait() {
       cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', onPointer)
       window.removeEventListener('scroll', onScroll)
+      frames.forEach((f) => f.close())
+      sheet?.close()
     }
   }, [])
 
@@ -115,12 +151,12 @@ export default function HeroPortrait() {
       {/* Halo behind the card */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -inset-x-[14%] -inset-y-[12%] animate-breathe bg-[radial-gradient(closest-side,rgba(0,194,255,0.42),transparent)]"
+        className="pointer-events-none absolute -inset-x-[20%] -inset-y-[16%] animate-breathe bg-[radial-gradient(closest-side,rgba(0,170,255,0.6),transparent)]"
       />
 
       <div
         ref={card}
-        className="group relative isolate aspect-[720/804] overflow-hidden rounded-[22px] border border-circuit/30 bg-[#04142e]"
+        className="group relative isolate aspect-[640/715] overflow-hidden rounded-[22px] border border-circuit/40 bg-[#04142e]"
       >
         <img
           src={frameUrl(0)}
@@ -145,12 +181,18 @@ export default function HeroPortrait() {
           className="pointer-events-none absolute inset-0 h-full w-full animate-breathe mix-blend-screen"
         />
 
+        {/* Blue ambience, strongest at the edges so the face stays natural */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,transparent_38%,rgba(0,120,255,0.26)_100%)] mix-blend-screen"
+        />
+
         {/* Light following the cursor */}
         <div
           aria-hidden="true"
           style={{
             background:
-              'radial-gradient(circle at var(--x, 75%) var(--y, 40%), rgba(0,170,255,0.32), transparent 34%)',
+              'radial-gradient(circle at var(--x, 75%) var(--y, 40%), rgba(0,170,255,0.4), transparent 38%)',
           }}
           className="pointer-events-none absolute inset-0 opacity-0 mix-blend-screen transition-opacity duration-500 group-hover:opacity-100"
         />
